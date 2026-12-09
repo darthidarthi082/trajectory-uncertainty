@@ -43,10 +43,10 @@ if __name__ == "__main__":
     va = get_loader("val")
     model = Seq2Seq()
     opt = torch.optim.Adam(model.parameters(), lr=1e-3)
-    loss_fn = nn.SmoothL1Loss()
+    loss_fn = nn.SmoothL1Loss(); sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, 200)
     best = 1e9
     os.makedirs("outputs", exist_ok=True)
-    for ep in range(1, 61):
+    for ep in range(1, 201):
         model.train()
         tot = 0.0
         for xb, yb in tr:
@@ -56,13 +56,14 @@ if __name__ == "__main__":
             nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             tot += loss.item()
+        sched.step()
         P, Y = evaluate(model, va)
         ade, fde, miss = metrics(P, Y, 60)
         if fde < best:
             best = fde
             torch.save(model.state_dict(), "outputs/lstm.pt")
             np.save("outputs/lstm_val_pred.npy", P)
-        if ep % 5 == 0 or ep == 1:
+        if ep % 20 == 0 or ep == 1:
             print(f"epoch {ep:>2} | train loss {tot/len(tr):.3f} | val 6s minADE {ade:.2f} | minFDE {fde:.2f} | miss {miss*100:.1f}%")
     model.load_state_dict(torch.load("outputs/lstm.pt"))
     P, Y = evaluate(model, va)
