@@ -7,7 +7,7 @@ from dataset import get_loader, SCALE
 from train_lstm import Seq2Seq, evaluate
 from baseline_cv import metrics
 
-N, EPOCHS = 5, 60
+N, EPOCHS = 3, 60
 tr = get_loader("train", shuffle=True)
 va = get_loader("val")
 preds = []
