@@ -7,7 +7,7 @@ from tqdm import tqdm
 
 BUCKET = "argoverse"
 BASE = "datasets/av2/motion-forecasting/"
-SPLITS = {"train": 1000, "val": 300}
+SPLITS = {"train": 5000, "val": 1000}
 s3 = boto3.client("s3", config=Config(signature_version=UNSIGNED, max_pool_connections=16), region_name="us-west-2")
 
 def list_scenarios(split, n):
